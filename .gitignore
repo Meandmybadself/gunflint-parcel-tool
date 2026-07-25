@@ -1,0 +1,5 @@
+# Source HAR capture — a browsing-session dump, not needed to run the tool
+*.har
+
+.DS_Store
+node_modules/
