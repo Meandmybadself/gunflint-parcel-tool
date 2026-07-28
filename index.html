@@ -169,6 +169,16 @@ a{color:var(--series-1)}
   </div>
 </div>
 
+<script>
+/* The vendored Turf build reads process.env.POLYGON_CLIPPING_* behind a
+   `typeof process !== "undefined"` guard. That guard holds in a plain browser, but
+   some extensions inject a bare `process` global with no `env` on it — and then Turf
+   throws while loading and the whole page comes up empty. Give it an env to read.
+   Deliberately does NOT define `process` where none exists: a fake Node global makes
+   other libraries take the wrong branch. */
+try { if (typeof process !== 'undefined' && process && !process.env) process.env = {}; }
+catch (e) { /* frozen or getter-only: nothing to do, Turf's own guard still applies */ }
+</script>
 <script src="vendor/leaflet.js"></script>
 <script src="vendor/turf.min.js"></script>
 <script src="data.js"></script>
