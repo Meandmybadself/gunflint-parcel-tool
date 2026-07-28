@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Parcel 51-401-1300 — Subdivision &amp; Valuation</title>
+<title>Proposed Boundary Line Adjustment — 51-401-1300 to 51-401-2437</title>
 <link rel="stylesheet" href="vendor/leaflet.css">
 <style>
 :root{
@@ -11,9 +11,9 @@
   --surface-0:#f4f3f0; --surface-1:#fcfcfb; --surface-2:#eceae5;
   --border:#d9d6ce; --border-strong:#b9b5aa;
   --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#87857d;
-  --series-1:#2a78d6;  /* Parcel A */
-  --series-2:#eb6834;  /* Parcel B */
-  --series-3:#1baf7a;  /* Subject / whole */
+  --series-1:#2a78d6;  /* the piece being moved */
+  --series-2:#eb6834;  /* remainder of 51-401-1300 */
+  --series-3:#8e4ec6;  /* 51-401-2437, the receiving parcel */
   --good:#008300; --warn:#eda100; --critical:#e34948;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,monospace;
 }
@@ -23,7 +23,7 @@
     --surface-0:#111110; --surface-1:#1a1a19; --surface-2:#242422;
     --border:#35342f; --border-strong:#4d4b45;
     --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#8f8d83;
-    --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70;
+    --series-1:#3987e5; --series-2:#d95926; --series-3:#a06be0;
     --good:#3ea93e; --warn:#c98500; --critical:#e66767;
   }
 }
@@ -32,24 +32,25 @@
   --surface-0:#111110; --surface-1:#1a1a19; --surface-2:#242422;
   --border:#35342f; --border-strong:#4d4b45;
   --text-primary:#ffffff; --text-secondary:#c3c2b7; --text-muted:#8f8d83;
-  --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70;
+  --series-1:#3987e5; --series-2:#d95926; --series-3:#a06be0;
   --good:#3ea93e; --warn:#c98500; --critical:#e66767;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--surface-0);color:var(--text-primary);
   font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 430px;height:100vh}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 460px;height:100vh}
 @media (max-width:1000px){.app{grid-template-columns:1fr;height:auto}#map{height:60vh}}
 
 /* ---------- map ---------- */
 #map{height:100%;background:var(--surface-2)}
 .leaflet-container{font:inherit}
-.maptools{position:absolute;z-index:900;top:12px;left:12px;display:flex;flex-direction:column;gap:8px;
-  background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:10px;
-  box-shadow:0 2px 12px rgba(0,0,0,.18);max-width:290px}
-.maptools .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.hint{color:var(--text-secondary);font-size:12px;line-height:1.35}
+.maptools{position:absolute;z-index:900;top:12px;left:12px;
+  background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:11px 12px;
+  box-shadow:0 2px 12px rgba(0,0,0,.18);max-width:300px}
+.maptools h4{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--text-muted);font-weight:600}
+.hint{color:var(--text-secondary);font-size:12px;line-height:1.4}
 .legend{position:absolute;z-index:900;bottom:14px;left:12px;background:var(--surface-1);
   border:1px solid var(--border);border-radius:10px;padding:8px 10px;font-size:12px;
   box-shadow:0 2px 12px rgba(0,0,0,.18)}
@@ -58,25 +59,18 @@ body{margin:0;background:var(--surface-0);color:var(--text-primary);
 
 /* ---------- panel ---------- */
 .panel{background:var(--surface-1);border-left:1px solid var(--border);overflow-y:auto;padding:18px 18px 60px}
-h1{font-size:16px;margin:0 0 2px;letter-spacing:-.01em}
+h1{font-size:17px;margin:0 0 3px;letter-spacing:-.01em}
 h2{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);
-  margin:24px 0 9px;font-weight:600}
+  margin:26px 0 9px;font-weight:600}
 .sub{color:var(--text-secondary);font-size:12.5px;margin:0 0 4px}
-button{font:inherit;padding:5px 11px;border-radius:7px;border:1px solid var(--border-strong);
-  background:var(--surface-1);color:var(--text-primary);cursor:pointer}
-button:hover{background:var(--surface-2)}
-button.on{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
-button.sm{padding:3px 8px;font-size:12px}
-input[type=number],select{font:inherit;padding:4px 7px;border-radius:6px;border:1px solid var(--border-strong);
-  background:var(--surface-1);color:var(--text-primary);width:100%}
 input[type=range]{width:100%;accent-color:var(--series-1)}
 label.f{display:block;font-size:11.5px;color:var(--text-secondary);margin-bottom:3px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 
-.card{border:1px solid var(--border);border-radius:11px;padding:12px;background:var(--surface-1)}
+.card{border:1px solid var(--border);border-radius:11px;padding:12px;background:var(--surface-1);margin-bottom:10px}
 .card.a{border-left:4px solid var(--series-1)}
 .card.b{border-left:4px solid var(--series-2)}
+.card.c{border-left:4px solid var(--series-3)}
 .card h3{margin:0 0 8px;font-size:13px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .big{font-variant-numeric:tabular-nums;font-size:22px;font-weight:650;letter-spacing:-.02em;line-height:1.15}
 .tiny{font-size:11.5px;color:var(--text-muted)}
@@ -84,7 +78,7 @@ dl.kv{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-siz
 dl.kv dt{color:var(--text-secondary)}
 dl.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 
-.chk{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;margin:5px 0;line-height:1.35}
+.chk{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;margin:7px 0;line-height:1.4}
 .chk .ico{flex:none;width:15px;text-align:center;font-weight:700}
 .pass .ico{color:var(--good)} .fail .ico{color:var(--critical)} .warnc .ico{color:var(--warn)}
 .fail{color:var(--text-primary)}
@@ -92,15 +86,19 @@ dl.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .callout{border:1px solid var(--border);border-left:4px solid var(--critical);border-radius:9px;
   padding:11px 12px;background:var(--surface-2);font-size:12.8px;line-height:1.5}
 .callout.ok{border-left-color:var(--good)}
+.callout.note{border-left-color:var(--series-3)}
+.callout.warn{border-left-color:var(--warn)}
 .callout b{color:var(--text-primary)}
 
 table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
-th,td{text-align:right;padding:4px 5px;border-bottom:1px solid var(--border)}
+th,td{text-align:right;padding:5px;border-bottom:1px solid var(--border);vertical-align:top}
 th:first-child,td:first-child{text-align:left}
 th{color:var(--text-muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
-.scrollx{overflow-x:auto}
-.tblwrap{max-height:250px;overflow-y:auto;border:1px solid var(--border);border-radius:9px}
 .foot{color:var(--text-muted);font-size:11.5px;line-height:1.5;margin-top:8px}
+ol.steps{margin:0;padding-left:18px;font-size:12.8px;line-height:1.5}
+ol.steps li{margin-bottom:6px}
+ul.pts{margin:0;padding-left:17px;font-size:12.8px;line-height:1.5}
+ul.pts li{margin-bottom:6px}
 a{color:var(--series-1)}
 .tag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:20px;
   border:1px solid var(--border-strong);color:var(--text-secondary);vertical-align:middle}
@@ -111,83 +109,62 @@ a{color:var(--series-1)}
   <div style="position:relative">
     <div id="map"></div>
     <div class="maptools">
-      <div class="row">
-        <button id="mStraight" class="on sm">Straight cut</button>
-        <button id="mFree" class="sm">Draw shape</button>
-        <button id="mRoad" class="sm">Cut on the Trail</button>
-        <button id="mReset" class="sm">Reset</button>
-      </div>
-      <div id="straightUI">
-        <label class="f">Cut bearing <span id="angLbl" class="tiny"></span></label>
-        <input type="range" id="ang" min="0" max="179" value="0">
-        <label class="f" style="margin-top:6px">Position <span id="posLbl" class="tiny"></span></label>
-        <input type="range" id="pos" min="0" max="1000" value="500">
-        <div class="hint" style="margin-top:6px"><b>0°</b> cuts east–west &rarr; a north lot and a south lot. <b>90°</b> cuts north–south &rarr; an east lot and a west lot.</div>
-      </div>
-      <div id="roadUI" style="display:none">
-        <div class="hint">Split on the <b>Gunflint Trail centerline</b>, which physically crosses the
-        south-west corner. <b>Parcel&nbsp;A</b> is the piece south of the Trail.</div>
-        <label class="f" style="margin-top:8px">Road right-of-way width <span id="rowLbl" class="tiny"></span></label>
-        <input type="range" id="row" min="0" max="120" step="2" value="66">
-        <div class="hint" style="margin-top:4px">Gross area includes land inside the public right-of-way, which you cannot use.</div>
-      </div>
-      <div id="freeUI" style="display:none">
-        <div class="hint">Click the map to trace <b>Parcel&nbsp;A</b>. Double-click or press <b>Enter</b> to close. Parcel&nbsp;B is whatever remains.</div>
-      </div>
+      <h4>Gunflint Trail right-of-way</h4>
+      <label class="f">Assumed ROW width <span id="rowLbl" class="tiny"></span></label>
+      <input type="range" id="row" min="0" max="120" step="2" value="66">
+      <p class="hint" style="margin:7px 0 0">Whether fee title runs to the Trail <b>centerline</b> or
+      stops at the <b>right-of-way</b> changes the size of the piece being moved. No GIS layer answers
+      this — it is a title and survey question. Both figures are carried through below.</p>
     </div>
     <div class="legend">
-      <div><span class="sw" style="background:var(--series-1)"></span>Parcel A</div>
-      <div><span class="sw" style="background:var(--series-2)"></span>Parcel B</div>
-      <div><span class="sw" style="background:transparent;border:2px solid #ffd400"></span>Subject boundary</div>
-      <div><span class="sw" style="background:transparent;border:2px solid #b26bd6"></span>Also yours (click to toggle)</div>
-      <div><span class="sw" style="background:transparent;border:2px dashed #fff"></span>Gunflint Trail</div>
+      <div><span class="sw" style="background:var(--series-1)"></span>Piece to be moved</div>
+      <div><span class="sw" style="background:var(--series-2)"></span>Remainder of 51-401-1300</div>
+      <div><span class="sw" style="background:var(--series-3)"></span>51-401-2437 (receiving)</div>
+      <div><span class="sw" style="background:transparent;border:2px solid #ffd400"></span>51-401-1300 today</div>
+      <div><span class="sw" style="background:transparent;border:2px dashed #fff"></span>Gunflint Trail (CSAH 12)</div>
+      <div><span class="sw" style="background:transparent;border:2px solid var(--warn)"></span>Austins Landing (private)</div>
     </div>
   </div>
 
   <div class="panel">
-    <h1>51-401-1300 &nbsp;<span class="tag" id="tagZone"></span></h1>
-    <p class="sub" id="subjLine"></p>
-    <p class="sub tiny" id="subjLegal"></p>
+    <h1>Proposed boundary line adjustment</h1>
+    <p class="sub">51-401-1300 &rarr; 51-401-2437 &nbsp;<span class="tag" id="tagZone"></span></p>
+    <p class="sub tiny" id="locLine"></p>
 
-    <h2>The split</h2>
+    <div class="callout ok" id="proposal"></div>
+
+    <h2>The parcels</h2>
+    <table>
+      <thead><tr><th>&nbsp;</th><th>51-401-1300</th><th>51-401-2437</th></tr></thead>
+      <tbody id="partiesTbl"></tbody>
+    </table>
+
+    <h2>What moves</h2>
+    <div class="card a" id="cardMove"></div>
     <div class="grid2">
-      <div class="card a" id="cardA"></div>
-      <div class="card b" id="cardB"></div>
+      <div class="card b" id="cardRem" style="margin:0"></div>
+      <div class="card c" id="cardRecv" style="margin:0"></div>
     </div>
 
-    <h2>Can it legally be split?</h2>
-    <div id="verdict"></div>
+    <h2>Before and after</h2>
+    <div id="beforeAfter"></div>
 
-    <h2>Access &amp; ownership</h2>
+    <h2>Why this is an adjustment, not a subdivision</h2>
+    <div id="conditions"></div>
+
+    <h2>Zoning compliance of the resulting parcels</h2>
+    <div id="compliance"></div>
+
+    <h2>Access to a public road</h2>
     <div id="access"></div>
-    <div id="ownership"></div>
 
-    <h2>Valuation</h2>
-    <div id="valuation"></div>
+    <h2>What the survey must establish</h2>
+    <div id="survey"></div>
 
-    <h2>Valuation model</h2>
-    <div class="grid2" style="margin-bottom:8px"><div><label class="f">Base site value</label><input type="number" id="mBase" step="500"></div><div><label class="f">$ / acre</label><input type="number" id="mRate" step="50"></div></div>
-    <div class="grid2">
-      <div><label class="f">Assemblage premium</label><input type="number" id="mPrem" step="500" value="0"></div>
-      <div><label class="f">Building on</label>
-        <select id="mBldg"><option value="A">Parcel A</option><option value="B" selected>Parcel B</option></select></div>
-    </div>
-    <div class="grid2" style="margin-top:8px">
-      <div><label class="f">Area basis for the 5-acre test</label>
-        <select id="mBasis">
-          <option value="gis">GIS polygon — 9.62 ac</option>
-          <option value="deed">Deed — 10.00 ac</option>
-        </select></div>
-      <div style="align-self:end"><p class="tiny" style="margin:0" id="basisNote"></p></div>
-    </div>
-    <p class="foot" id="modelNote"></p>
+    <h2>Process</h2>
+    <div id="process"></div>
 
-    <h2>Evidence: what acreage is actually worth here</h2>
-    <div id="chart"></div>
-    <div class="row" style="margin:8px 0 4px"><button id="tblToggle" class="sm">Show data table</button></div>
-    <div id="compTable" style="display:none"></div>
-
-    <h2>Sources</h2>
+    <h2>Sources &amp; limitations</h2>
     <p class="foot" id="sources"></p>
   </div>
 </div>
@@ -198,403 +175,300 @@ a{color:var(--series-1)}
 <script src="engine.js"></script>
 <script>
 "use strict";
-const D = window.DATA, Z = D.zoning, S = D.subject;
+const D = window.DATA, Z = D.zoning, S = D.subject, A = D.access;
 
 const E = createEngine(D, turf);
-const {PARCEL, closeRing, areaAc, splitStraight, splitFree} = E;
-const LAT0=E.LAT0, LON0=E.LON0;
-const M = ()=>({base:+document.getElementById('mBase').value, rate:+document.getElementById('mRate').value});
-const valueOf = ev => { const {base,rate}=M(); return E.valueOf(ev,base,rate); };
-const acScale = () => document.getElementById('mBasis').value==='deed'
-  ? S.acresDeed / E.areaAc(PARCEL) : 1;
-const evaluate = gj => E.evaluate(gj, acScale());
-const money = n => '$'+Math.round(n).toLocaleString();
+const {PARCEL, closeRing, areaAc} = E;
+const LAT0 = E.LAT0, LON0 = E.LON0;
+const $ = id => document.getElementById(id);
+const ft = n => Math.round(n).toLocaleString() + ' ft';
+const money = n => '$' + Math.round(n).toLocaleString();
 
-/* parcels the user also owns — drives the §9.03 analysis below */
-let owned = new Set(JSON.parse(localStorage.getItem('ownedPins')||'null') || D.ownedDefault || []);
-const saveOwned = ()=>localStorage.setItem('ownedPins',JSON.stringify([...owned]));
+/* The two parcels this document concerns. Nothing here is selectable: the transaction
+   is fixed, and the page exists to explain it. */
+const RECV_PIN = A.yourPin;                    // 51-401-2437 — receives the piece
+const RECV = E.parcelByPin(RECV_PIN);
 
 /* ============ map ============ */
 const map = L.map('map',{zoomControl:false}).setView([LAT0,LON0],16);
 L.control.zoom({position:'topright'}).addTo(map);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-  {maxZoom:19, attribution:'Imagery © Esri · Parcels & zoning © Cook County, MN'}).addTo(map);
+  {maxZoom:19, attribution:'Imagery © Esri · Parcels, zoning & road centerlines © Cook County, MN'}).addTo(map);
 
-const gj = (data,style) => L.geoJSON(data,{style}).addTo(map);
-/* context parcels */
-const ctxLayer = L.geoJSON({type:'FeatureCollection',features:D.context.map(c=>({type:'Feature',properties:c,
-   geometry:{type:'Polygon',coordinates:c.rings.map(closeRing)}}))},{
-   style: f => owned.has(f.properties.pin)
-     ? {color:'#b26bd6',weight:2.5,opacity:.95,fill:true,fillColor:'#b26bd6',fillOpacity:.14}
-     : {color:'#ffffff',weight:1,opacity:.34,fill:true,fillColor:'#fff',fillOpacity:.001},
-   onEachFeature: (f,l)=>{
-     const c=f.properties;
-     l.bindTooltip(`${c.pin} · ${c.acres} ac · $${(c.land+c.bldg).toLocaleString()}<br>${c.owner||''}<br><i>click to mark as yours</i>`);
-     l.on('click', ev=>{
-       L.DomEvent.stop(ev);
-       owned.has(c.pin) ? owned.delete(c.pin) : owned.add(c.pin);
-       saveOwned(); ctxLayer.setStyle(ff=>ctxLayer.options.style(ff));
-       ctxLayer.eachLayer(x=>x.setStyle(ctxLayer.options.style(x.feature)));
-       render(last.A,last.B);
-     });
-   }}).addTo(map);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* neighbouring parcels — context only, not part of the transaction */
+L.geoJSON({type:'FeatureCollection',features:D.context
+   .filter(c=>c.pin!==RECV_PIN)
+   .map(c=>({type:'Feature',properties:c,geometry:{type:'Polygon',coordinates:c.rings.map(closeRing)}}))},{
+   interactive:false,
+   style:{color:'#ffffff',weight:1,opacity:.3,fill:false}}).addTo(map);
 /* water */
-gj({type:'FeatureCollection',features:D.water.map(w=>({type:'Feature',properties:w,
+L.geoJSON({type:'FeatureCollection',features:D.water.map(w=>({type:'Feature',properties:w,
    geometry:{type:'Polygon',coordinates:w.rings.map(closeRing)}}))},
-   {color:'#7ec8ff',weight:1,opacity:.5,fillColor:'#1d6fa5',fillOpacity:.22});
+   {interactive:false,style:{color:'#7ec8ff',weight:1,opacity:.5,fillColor:'#1d6fa5',fillOpacity:.22}}).addTo(map);
 /* roads */
 D.roads.forEach(r=>r.paths.forEach(p=>{
-  L.polyline(p.map(c=>[c[1],c[0]]),{color:'#ffffff',weight:/Gunflint/i.test(r.name)?2.5:1.4,
-    opacity:.85,dashArray:'6 5'}).addTo(map).bindTooltip(r.name.trim());
+  const isTrail = /Gunflint/i.test(r.name), isDrive = /Austins/i.test(r.name);
+  L.polyline(p.map(c=>[c[1],c[0]]),{
+    color: isDrive ? css('--warn') : '#ffffff',
+    weight: isTrail ? 2.5 : isDrive ? 3 : 1.4,
+    opacity: isDrive ? .95 : .85,
+    dashArray: isDrive ? null : '6 5'
+  }).addTo(map).bindTooltip(r.name.trim());
 }));
-/* subject boundary */
-const subjLayer = L.geoJSON(PARCEL,{style:{color:'#ffd400',weight:2.5,fill:false}}).addTo(map);
+/* the receiving parcel, as it stands today */
+L.geoJSON(RECV.gj,{interactive:false,style:{color:css('--series-3'),weight:2,
+  fillColor:css('--series-3'),fillOpacity:.18}}).addTo(map)
+  .bindTooltip(`${RECV_PIN} · ${RECV.acres} ac · ${A.yourOwner}`);
+/* 51-401-1300 as it stands today */
+const subjLayer = L.geoJSON(PARCEL,{interactive:false,style:{color:'#ffd400',weight:2.5,fill:false}}).addTo(map);
 map.fitBounds(subjLayer.getBounds(),{padding:[70,70]});
 
-let layerA=null, layerB=null, layerCut=null, layerDraw=null, ownLayer=null;
-function paint(A,B,line){
-  [layerA,layerB,layerCut].forEach(l=>l&&map.removeLayer(l));
-  layerA=layerB=layerCut=null;
-  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  if(A) layerA=L.geoJSON(A,{style:{color:css('--series-1'),weight:2,fillColor:css('--series-1'),fillOpacity:.42}}).addTo(map);
-  if(B) layerB=L.geoJSON(B,{style:{color:css('--series-2'),weight:2,fillColor:css('--series-2'),fillOpacity:.42}}).addTo(map);
-  if(line) layerCut=L.polyline(line.map(c=>[c[1],c[0]]),{color:'#fff',weight:2,dashArray:'7 5'}).addTo(map);
-  subjLayer.bringToFront();
-}
+/* ============ the split: the Gunflint Trail centerline, and only that ============ */
+const split = E.splitAlongRoad();          // A = south of the Trail, B = the remainder
+const MOVE = split.A, REM = split.B;
+const eMove = E.evaluate(MOVE), eRem = E.evaluate(REM);
+const sev = E.severanceTest(eMove, eRem);
+const effect = E.combineEffect(MOVE, RECV_PIN);
 
-/* ============ mode handling ============ */
-let mode='straight', drawPts=[];
-const $ = id=>document.getElementById(id);
-function setMode(m){
-  mode=m; drawPts=[];
-  if(location.hash.slice(1)!==({road:'road',free:'draw'}[m]||'')) history.replaceState(null,'',m==='straight'?location.pathname:'#'+({road:'road',free:'draw'}[m]));
-  if(layerDraw){map.removeLayer(layerDraw);layerDraw=null;}
-  $('mStraight').classList.toggle('on',m==='straight');
-  $('mFree').classList.toggle('on',m==='free');
-  $('mRoad').classList.toggle('on',m==='road');
-  $('straightUI').style.display = m==='straight'?'':'none';
-  $('freeUI').style.display     = m==='free'?'':'none';
-  $('roadUI').style.display     = m==='road'?'':'none';
-  map.getContainer().style.cursor = m==='free'?'crosshair':'';
-  if(m==='straight') recompute();
-  else if(m==='road'){ $('mBldg').value='B'; applyRoad(); }
-  else { paint(null,null,null); render(null,null); }
-}
-$('mStraight').onclick=()=>setMode('straight');
-$('mFree').onclick=()=>setMode('free');
-$('mRoad').onclick=()=>setMode('road');
-$('row').addEventListener('input',()=>{ if(mode==='road') applyRoad(); });
-$('mReset').onclick=()=>setMode(mode);
-['ang','pos'].forEach(id=>$(id).addEventListener('input',recompute));
-['mBase','mRate','mBldg','mBasis'].forEach(id=>$(id).addEventListener('input',()=>recompute(true)));
+L.geoJSON(REM,{interactive:false,style:{color:css('--series-2'),weight:2,
+  fillColor:css('--series-2'),fillOpacity:.30}}).addTo(map);
+L.geoJSON(MOVE,{interactive:false,style:{color:css('--series-1'),weight:2,
+  fillColor:css('--series-1'),fillOpacity:.55}}).addTo(map);
+if(effect && effect.merged)
+  L.geoJSON(effect.merged,{interactive:false,style:{color:css('--series-3'),weight:2.5,
+    dashArray:'6 4',fill:false}}).addTo(map).bindTooltip('51-401-2437 as proposed');
+subjLayer.bringToFront();
 
-map.on('click',e=>{
-  if(mode!=='free') return;
-  drawPts.push([e.latlng.lng,e.latlng.lat]);
-  if(layerDraw) map.removeLayer(layerDraw);
-  layerDraw=L.polyline(drawPts.map(c=>[c[1],c[0]]),{color:'#fff',weight:2,dashArray:'4 4'}).addTo(map);
-  if(drawPts.length>=3) applyFree();
-});
-map.on('dblclick',e=>{ if(mode==='free'){ L.DomEvent.stop(e); applyFree(); }});
-document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&mode==='free'&&drawPts.length>=3) applyFree(); });
-function applyRoad(){
-  const r=E.splitAlongRoad();
-  $('rowLbl').textContent = (+$('row').value)? (+$('row').value)+' ft' : 'none';
-  paint(r.A,r.B,null); render(r.A,r.B);
-}
-function applyFree(){
-  if(drawPts.length<3) return;
-  const r=splitFree(drawPts); paint(r.A,r.B,null); render(r.A,r.B);
-}
+/* ============ figures that depend on the assumed right-of-way ============ */
+function rowFt(){ return +$('row').value; }
+function renderRow(){
+  const w = rowFt();
+  const netMove = E.netOfRowAc(MOVE, w);
+  const inRow = eMove.ac - netMove;
+  $('rowLbl').textContent = w ? w + ' ft' : 'none — fee to centerline';
 
-let last={A:null,B:null};
-function recompute(valueOnly){
-  if(valueOnly){ return render(last.A,last.B); }
-  if(mode!=='straight') return;
-  const ang=+$('ang').value, pos=+$('pos').value/1000;
-  $('angLbl').textContent = ang+'°'+(ang===0?' — north lot / south lot':ang===90?' — east lot / west lot':'');
-  const r=splitStraight(ang,pos);
-  $('posLbl').textContent = r.A?`${(areaAc(r.A)*acScale()).toFixed(2)} ac / ${(areaAc(r.B)*acScale()).toFixed(2)} ac`:'';
-  paint(r.A,r.B,r.line); render(r.A,r.B);
-}
-
-/* ============ rendering ============ */
-function checksHtml(ev){
-  return ev.checks.map(c=>`<div class="chk ${c.ok?'pass':'fail'}"><span class="ico">${c.ok?'✓':'✕'}</span>
-    <span>${c.label}<br><span class="tiny">${c.got}</span></span></div>`).join('');
-}
-function cardHtml(ev,name,v,how,bldg,net){
-  if(!ev) return `<h3>${name}</h3><p class="tiny">No area — move the cut.</p>`;
-  return `<h3><span>${name}</span><span class="tiny">${ev.conforming?'conforming':'non-conforming'}</span></h3>
-  <div class="big">${money(v+bldg)}</div>
-  <div class="tiny" style="margin-bottom:8px">${how}${bldg?` + ${money(bldg)} bldg`:''}</div>
-  <dl class="kv">
-    <dt>Area</dt><dd>${ev.ac.toFixed(2)} ac</dd>
-    ${net===null?'':`<dt>Net of right-of-way</dt><dd>${net.toFixed(2)} ac</dd>`}
-    <dt>Road frontage</dt><dd>${ev.front>1?Math.round(ev.front)+' ft':'none'}</dd>
-    ${ev.frontRoad?`<dt>&nbsp;&nbsp;on</dt><dd>${ev.frontRoad}</dd>`:''}
-    <dt>Width @ setback</dt><dd>${ev.widthFt===null?'n/a':Math.round(ev.widthFt)+' ft'}</dd>
-  </dl>
-  <div style="margin-top:9px">${checksHtml(ev)}</div>`;
-}
-
-function render(A,B){
-  last={A,B};
-  const eA=evaluate(A), eB=evaluate(B);
-  const {base,rate}=M();
-  const sc = E.valueScenarios(eA,eB,base,rate,+($('mPrem').value||0));
-  const on=$('mBldg').value;
-  const bA=(on==='A'&&eA)?S.bldg:0, bB=(on==='B'&&eB)?S.bldg:0;
-
-  /* the scenario that is actually available drives the cards */
-  const live = sc ? (sc.bothConform ? sc.subdivision : sc.adjustment) : null;
-  const how = (which)=>{
-    if(!sc) return '—';
-    if(sc.bothConform) return 'its own buildable lot';
-    return sc.keeper===which ? 'keeps the building site' : 'surplus acreage to a neighbour';
-  };
-  const rowFt = mode==='road' ? +$('row').value : 0;
-  const netA = (mode==='road'&&rowFt&&eA)?E.netOfRowAc(A,rowFt):null;
-  const netB = (mode==='road'&&rowFt&&eB)?E.netOfRowAc(B,rowFt):null;
-  $('cardA').innerHTML=cardHtml(eA,mode==='road'?'A — south of the Trail':'Parcel A',live?live.A:0,how('A'),bA,netA);
-  $('cardB').innerHTML=cardHtml(eB,mode==='road'?'B — north remainder':'Parcel B',live?live.B:0,how('B'),bB,netB);
-
-  /* verdict */
-  let v='';
-  if(!eA||!eB){
-    v=`<div class="callout">Draw a cut that produces two pieces.</div>`;
-  } else {
-    const bad=[...eA.checks.map(c=>[c,'A']),...eB.checks.map(c=>[c,'B'])].filter(([c])=>!c.ok);
-    if(bad.length===0){
-      v=`<div class="callout ok"><b>Both lots meet FAR-3 minimums.</b> A split in this configuration is
-         dimensionally conforming. It still needs a survey, county subdivision approval and a
-         compliant septic site on each lot.</div>`;
-    } else if(sc && sc.severable){
-      const rem = sc.keeper==='A'?'A':'B', cut = sc.keeper==='A'?'B':'A';
-      v=`<div class="callout ok" style="border-left-color:var(--warn)">
-         <b>Severable — but only into a neighbour's parcel.</b>
-         Ordinance 37 <b>§9.03(E)</b> lets a portion be split off a conforming lot when the remainder
-         still meets the district's lot-size and septic rules <i>and the new piece is combined with an
-         adjacent parcel</i>. Parcel ${rem} qualifies as the remainder at ${(sc.keeper==='A'?eA:eB).ac.toFixed(2)} ac,
-         so Parcel ${cut} (${sc.remnantAc.toFixed(2)} ac) can be conveyed — but it can never be an
-         independent building site, and the only buyers are the owners it abuts.</div>`;
-    } else {
-      const list=bad.map(([c,w])=>`<li><b>Parcel ${w}</b> — ${c.label}: ${c.got}</li>`).join('');
-      v=`<div class="callout"><b>This split cannot be recorded as two lots.</b>
-         <ul style="margin:7px 0 0 16px;padding:0">${list}</ul></div>`;
-    }
-  }
-  const basis=$('mBasis').value;
-  $('basisNote').innerHTML = basis==='deed'
-    ? `Deed basis is generous — it is exactly <b>2 × 5.00 ac</b>, leaving no survey tolerance.`
-    : `The county polygon measures <b>${S.acresGis} ac</b>, so two halves cannot both reach 5 ac.`;
-  if(eA&&eB) v+=`<p class="foot">The deed recites <b>${S.acresDeed} acres</b> but the county polygon measures
-      <b>${S.acresGis}</b>. On the deeded figure a 50/50 cut lands on exactly 5.00 ac per side — the minimum
-      with zero tolerance; on the measured figure it falls short. Which one governs is a surveyor's call, and
-      it decides the area test on its own.</p>`;
-  v+=`<p class="foot">${Z.district} (${Z.name}) governs: minimum <b>${Z.minAcres} acres</b> and
-      <b>${Z.minWidthFt} ft width</b>. The parcel is also inside the ${Z.lake} shoreland overlay
-      (${Z.lakeClass}, ${Z.shoreMinWidthFt} ft / ${Z.shoreMinAcres} ac) — FAR-3 is the stricter of the two and controls.
-      Lot width is measured at the front setback line (${Z.roadCenterlineFt} ft from a county-road centerline).</p>`;
-  $('verdict').innerHTML=v;
-
-  /* ---- common-ownership analysis (§9.03) ---- */
-  const remnantGj = sc ? (sc.keeper==='A'?B:A) : null;
-  const recips = sc ? E.eligibleRecipients(remnantGj, [...owned]) : [];
-  let ow='';
-  if(!owned.size){
-    ow=`<p class="foot">None marked. Click any neighbouring parcel on the map if you own it —
-        it changes who may lawfully receive a severed piece under §9.03(E), and whether §9.03(B)
-        merger rules bite.</p>`;
-  } else {
-    ow=[...owned].map(pin=>{
-      const eff = remnantGj ? E.combineEffect(remnantGj,pin) : null;
-      const nb  = E.parcelByPin(pin);
-      if(!nb) return `<p class="foot">${pin} — not in the loaded map extent.</p>`;
-      const t = eff?eff.before:E.lotOfRecordTest(nb.gj);
-      const nameMismatch = nb.owner && S.owner && nb.owner.trim()!==S.owner.trim();
-      return `<div class="card" style="border-left:4px solid #b26bd6;margin-bottom:9px">
-        <h3><span>${pin}</span><span class="tiny">${t.conforming?'conforming':'substandard lot of record'}</span></h3>
-        <dl class="kv">
-          <dt>Area</dt><dd>${t.ac.toFixed(2)} ac <span class="tiny">(${t.areaPct.toFixed(0)}% of 5 ac)</span></dd>
-          <dt>Width @ setback</dt><dd>${t.widthFt===null?'n/a':Math.round(t.widthFt)+' ft'} <span class="tiny">(${t.widthPct===null?'—':t.widthPct.toFixed(0)+'%'} of 200 ft)</span></dd>
-          <dt>Assessed</dt><dd>${money(nb.land+nb.bldg)}</dd>
-        </dl>
-        <div style="margin-top:8px">
-          <div class="chk ${t.passes66?'pass':'fail'}"><span class="ico">${t.passes66?'✓':'✕'}</span>
-            <span>§9.03(B) 66% test — applies only once lots are commonly owned<br>
-            <span class="tiny">${t.passes66
-              ? `clears it at ${t.areaPct.toFixed(0)}% / ${t.widthPct===null?'—':t.widthPct.toFixed(0)+'%'}. Today ${pin} and ${S.pin} are separately owned, so §9.03(B)/(C) do not bite at all — §9.03(A) governs, and the lot qualifies as a building site because it is in separate ownership from abutting lands.`
-              : '§9.03(C) would require combining it with a contiguous lot once commonly owned'}</span></span></div>
-          ${eff?`<div class="chk ${eff.adjoins?'pass':'fail'}"><span class="ico">${eff.adjoins?'✓':'✕'}</span>
-            <span>Adjoins the severed piece<br><span class="tiny">${eff.adjoins
-              ? `can receive it under §9.03(E) — ${eff.before.ac.toFixed(2)} → <b>${eff.after.ac.toFixed(2)} ac</b> (${eff.after.areaPct.toFixed(0)}% of the minimum)`
-              : 'not contiguous, so it cannot be the recipient'}</span></span></div>`:''}
-        </div>
-        ${nameMismatch?`<p class="foot" style="color:var(--warn)">⚠ The county's 2026 export lists the taxpayer here as
-          <b>${nb.owner}</b>, not ${S.owner}. Common ownership is exactly what §9.03(B)/(C)/(E) turn on,
-          so confirm how title is actually held before relying on any of this.</p>`:''}
-      </div>`;
-    }).join('');
-  }
-  $('ownership').innerHTML=ow;
-
-  /* valuation */
-  if(sc){
-    const adjTot=sc.adjustment.A+sc.adjustment.B+S.bldg;
-    const cfTot =sc.counterfactual.A+sc.counterfactual.B+S.bldg;
-    const cur=S.total;
-    const headline = sc.bothConform ? cfTot : adjTot;
-    const d = headline-cur;
-    const proA=S.land*eA.ac/(eA.ac+eB.ac), proB=S.land-proA;
-    $('valuation').innerHTML=`
-    <div class="card"><div class="grid2" style="align-items:end">
-      <div><div class="tiny">${sc.bothConform?'Two conforming lots':(sc.severable?'Sever &amp; combine — the achievable outcome':'Boundary adjustment')}</div>
-        <div class="big">${money(headline)}</div></div>
-      <div style="text-align:right"><div class="tiny">Today, left whole</div>
-        <div class="big" style="color:var(--text-secondary)">${money(cur)}</div></div>
-    </div>
-    <p class="tiny" style="margin:9px 0 0;color:${Math.abs(d)<2000?'var(--text-muted)':(d>0?'var(--good)':'var(--critical)')}">
-      ${d>0?'▲':d<0?'▼':'▬'} ${money(Math.abs(d))} (${(d/cur*100).toFixed(0)}%) versus leaving it whole</p>
-    </div>
-    <table style="margin-top:11px"><thead><tr><th>Scenario</th><th>Parcel A</th><th>Parcel B</th><th>Total land</th></tr></thead>
-    <tbody>
-      <tr><td>Two conforming lots ${sc.bothConform?'':'<span class="tiny">(not available)</span>'}</td>
-          <td>${money(sc.counterfactual.A)}</td><td>${money(sc.counterfactual.B)}</td><td>${money(sc.counterfactual.A+sc.counterfactual.B)}</td></tr>
-      <tr><td>Sever &amp; combine (§9.03 E)</td><td>${money(sc.adjustment.A)}</td><td>${money(sc.adjustment.B)}</td><td>${money(sc.adjustment.A+sc.adjustment.B)}</td></tr>
-      <tr><td>No split</td><td colspan="2" style="text-align:right">—</td><td>${money(S.land)}</td></tr>
-      <tr><td>Naïve pro-rata by acre</td><td>${money(proA)}</td><td>${money(proB)}</td><td>${money(S.land)}</td></tr>
-    </tbody></table>
-    <p class="foot">Land only; the ${money(S.bldg)} building goes with whichever lot holds it.
-      ${sc.bothConform
-        ? 'Both pieces clear every test, so each carries its own site value — that is where the uplift comes from.'
-        : (recips.length
-          ? `Because two lots cannot be recorded, the top row is a counterfactual. The achievable deal is
-             §9.03(E): ${S.owner.split('-')[0]} severs the piece and conveys it to you, and it merges into
-             ${recips.map(r=>r.pin).join(' and ')}. This is a <b>purchase</b>, so the figure below is the
-             land's worth to the seller — your own ceiling is set instead by what the piece protects,
-             chiefly the ${D.access?D.access.road.onSubjectFt:0} ft of your driveway that crosses it.`
-          : 'Because two lots cannot be recorded, the top row is a counterfactual, not an offer. What is actually achievable is the boundary adjustment: one piece keeps the building site and the other is surplus acreage worth only its marginal rate to an adjoining owner.')}
-      <b>Pro-rata is the wrong model either way</b> — it assumes an acre of back land is worth the same
-      as the acre carrying the road frontage and the building site. The comps below show it is not.</p>`;
-  } else $('valuation').innerHTML='<p class="tiny">—</p>';
-  drawChart(eA,eB,live);
-}
-
-/* ============ scatter: land value vs acreage ============ */
-function drawChart(eA,eB,live){
-  const pts=D.comps.filter(c=>!c.riparian && c.acres<=15);
-  const W=394,H=250,mL=52,mR=14,mT=14,mB=34;
-  const xMax=15, yMax=Math.max(150000, ...pts.map(p=>p.land))*1.02;
-  const X=v=>mL+(v/xMax)*(W-mL-mR), Y=v=>H-mB-(v/yMax)*(H-mT-mB);
-  const {base,rate}=M();
-  const css=n=>`var(${n})`;
-  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img"
-     aria-label="Assessed land value versus parcel size for non-waterfront parcels">`;
-  // grid + axes
-  for(let g=0;g<=150000;g+=50000)
-    s+=`<line x1="${mL}" x2="${W-mR}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--border)" stroke-width="1"/>
-        <text x="${mL-7}" y="${Y(g)+4}" text-anchor="end" font-size="10" fill="var(--text-muted)">$${g/1000}k</text>`;
-  for(let g=0;g<=15;g+=5)
-    s+=`<text x="${X(g)}" y="${H-mB+15}" text-anchor="middle" font-size="10" fill="var(--text-muted)">${g}</text>`;
-  s+=`<text x="${(mL+W-mR)/2}" y="${H-4}" text-anchor="middle" font-size="10.5" fill="var(--text-secondary)">Parcel size (acres)</text>`;
-  // model line
-  s+=`<line x1="${X(0)}" y1="${Y(base)}" x2="${X(xMax)}" y2="${Y(base+rate*xMax)}"
-       stroke="var(--text-muted)" stroke-width="2" stroke-dasharray="5 4"/>`;
-  s+=`<text x="${X(xMax)-4}" y="${Y(base+rate*xMax)-8}" text-anchor="end" font-size="10" fill="var(--text-muted)">model</text>`;
-  // comps
-  pts.forEach(p=>{ s+=`<circle cx="${X(Math.min(p.acres,xMax))}" cy="${Y(p.land)}" r="4"
-      fill="var(--text-muted)" fill-opacity=".5"><title>${p.pin} — ${p.acres} ac, $${p.land.toLocaleString()}</title></circle>`; });
-  // highlights, direct-labelled (relief rule for the aqua slot)
-  const mark=(ac,val,color,label,dy)=>`
-    <circle cx="${X(Math.min(ac,xMax))}" cy="${Y(val)}" r="6.5" fill="${color}"
-      stroke="var(--surface-1)" stroke-width="2"/>
-    <text x="${X(Math.min(ac,xMax))+10}" y="${Y(val)+(dy||4)}" font-size="11" font-weight="600"
-      fill="var(--text-primary)">${label}</text>`;
-  s+=mark(S.acresGis,S.land,'var(--series-3)','Whole parcel');
-  if(eA&&eB&&live){
-    // nudge the labels apart when the two pieces land on nearly the same point
-    const close = Math.abs(Y(live.A)-Y(live.B))<13 && Math.abs(X(eA.ac)-X(eB.ac))<26;
-    s+=mark(eA.ac,live.A,'var(--series-1)','A',close?-9:4);
-    s+=mark(eB.ac,live.B,'var(--series-2)','B',close?16:4);
-  }
-  s+='</svg>';
-  $('chart').innerHTML=s+
-    `<p class="foot">Each grey dot is a privately-owned <b>non-waterfront</b> parcel within about 4 miles
-      (n=${pts.length}). The cloud is nearly flat: a 10-acre back lot is assessed barely above a 2-acre one,
-      because almost all the value sits in the <i>right to build one dwelling</i>, not in the acreage.
-      That is why splitting can create value — and why a piece that can't be built on can't capture it.</p>`;
-}
-
-/* ============ comps table ============ */
-$('tblToggle').onclick=()=>{
-  const el=$('compTable'), show=el.style.display==='none';
-  el.style.display=show?'':'none';
-  $('tblToggle').textContent=show?'Hide data table':'Show data table';
-  if(show&&!el.dataset.built){
-    const rows=D.comps.filter(c=>!c.riparian&&c.acres<=15)
-      .map(c=>`<tr><td>${c.pin}</td><td>${c.acres}</td><td>$${c.land.toLocaleString()}</td>
-        <td>$${Math.round(c.land/c.acres).toLocaleString()}</td><td style="text-align:left">${c.legal.slice(0,30)}</td></tr>`).join('');
-    el.innerHTML=`<div class="tblwrap"><table><thead><tr><th>PIN</th><th>Acres</th><th>Land value</th>
-      <th>$/acre</th><th>Legal</th></tr></thead><tbody>${rows}</tbody></table></div>`;
-    el.dataset.built='1';
-  }
-};
-
-/* ============ access & ownership context ============ */
-(function(){
-  const A=D.access; if(!A) return;
-  $('access').innerHTML=`
-  <div class="callout ok" style="border-left-color:#b26bd6">
-    <b>You are the buyer here, not the seller.</b> ${S.pin} is owned by <b>${A.subjectOwner}</b>.
-    You own <b>${A.yourPin}</b> — ${A.yourAddress}, ${A.yourAcres} ac, assessed ${money(A.yourAssessed)},
-    acquired ${A.boughtOn}. So severing the piece south of the Trail is an <b>arm's-length purchase</b>
-    from ${A.subjectOwner.split('-')[0]}, not a boundary tidy-up between parcels you already hold.
-  </div>
-  <div class="card" style="margin-top:10px">
-    <h3><span>Your access</span><span class="tiny">${A.road.authority}</span></h3>
+  $('cardMove').innerHTML = `
+    <h3><span>The piece south of the Trail</span><span class="tiny">from 51-401-1300</span></h3>
+    <div class="big">${eMove.ac.toFixed(2)} ac</div>
+    <div class="tiny" style="margin-bottom:8px">gross to the Trail centerline${
+      w ? ` · <b>${netMove.toFixed(2)} ac</b> outside a ${w} ft right-of-way` : ''}</div>
     <dl class="kv">
-      <dt>${A.road.name}, total</dt><dd>${A.road.totalFt} ft</dd>
-      <dt>…crossing ${S.pin}</dt><dd style="color:var(--warn)">${A.road.onSubjectFt} ft</dd>
-      <dt>…on your own land</dt><dd>${A.road.onYoursFt} ft</dd>
-      <dt>Your Trail frontage</dt><dd>${A.trailFrontage.directFt} ft unobstructed</dd>
-      <dt>…blocked by the sliver</dt><dd>${A.trailFrontage.blockedFt} ft</dd>
+      <dt>Gross area</dt><dd>${eMove.ac.toFixed(2)} ac</dd>
+      ${w?`<dt>Inside the ${w} ft ROW</dt><dd>${inRow.toFixed(2)} ac</dd>
+           <dt>Net of the ROW</dt><dd>${netMove.toFixed(2)} ac</dd>`:''}
+      <dt>Frontage on the Trail</dt><dd>${ft(eMove.front)}</dd>
+      <dt>Greatest depth</dt><dd>~124 ft</dd>
+      <dt>Boundary shared with 2437</dt><dd>~210 ft</dd>
     </dl>
-    <p class="foot" style="margin-top:9px">Your driveway is a <b>private</b> road whose first
-      ${A.road.onSubjectFt} ft runs over ${A.subjectOwner.split('-')[0]}'s land — precisely the parcel
-      south of the Trail. But you are <b>not landlocked</b>: ${A.yourPin} abuts
-      ${A.trailFrontage.authority} for ${A.trailFrontage.directFt} ft clear of the sliver, well past the
-      ${Z.minWidthFt} ft the district wants, so a new approach is geometrically available.
-      That caps what the sliver is worth to you at roughly the cost of relocating the entrance —
-      not the value of the access itself.</p>
-    <p class="foot" style="color:var(--warn)">⚠ Check your July 2025 title commitment for a recorded
-      easement over ${A.road.onSubjectFt} ft of ${S.pin}. Whether one exists is the difference between
-      a nice-to-have and a real exposure, and no GIS layer can answer it.</p>
-  </div>`;
-})();
+    <p class="foot">The Gunflint Trail runs between this piece and the balance of 51-401-1300. It is
+      not lakefront, it is under the 5-acre district minimum, and it is <b>not proposed as a parcel</b>
+      — it exists only for the moment between severance and combination with 51-401-2437.</p>`;
 
-/* ============ static text ============ */
-$('tagZone').textContent=Z.district;
-$('subjLine').innerHTML=`${S.address} · ${S.owner} · deeded ${S.acresDeed} ac
-  (GIS ${S.acresGis} ac) · assessed <b>${money(S.total)}</b> = ${money(S.land)} land + ${money(S.bldg)} building
-  (${S.mktYear} market / ${S.taxYear} tax)`;
-$('subjLegal').textContent=`${S.legal} — Sec ${S.sec}, T${S.twp}N, R${S.rng}W · ${S.use}`;
-$('mBase').value=D.model.nonRip.base; $('mRate').value=D.model.nonRip.rate;
-$('modelNote').innerHTML=`Fitted on <b>${D.model.nonRip.n}</b> private non-waterfront parcels of 1–15 ac
-  within ~4 mi: <b>land = ${money(D.model.nonRip.base)} + ${money(D.model.nonRip.rate)}/acre</b>
-  (R²=${D.model.nonRip.r2}, residual sd ${money(D.model.nonRip.residSd)}). Applied to this parcel it predicts
-  ${money(D.model.nonRip.base+D.model.nonRip.rate*S.acresGis)} against an actual assessment of ${money(S.land)}
-  — within ${Math.abs(100*(D.model.nonRip.base+D.model.nonRip.rate*S.acresGis-S.land)/S.land).toFixed(1)}%.
-  The low R² is the finding, not a defect: acreage explains very little of value out here.`;
-$('sources').innerHTML=`Parcel geometry, ownership and assessed values: Cook County MN ArcGIS
-  <i>Tax_Parcel_Layer (Current)</i>. Zoning district, shoreland overlay, public waters and road centerlines
-  from the county's matching services. Dimensional standards from
+  $('cardRem').innerHTML = `
+    <h3><span>51-401-1300</span><span class="tiny">after</span></h3>
+    <div class="big">${eRem.ac.toFixed(2)} ac</div>
+    <div class="tiny">was ${S.acresGis.toFixed(2)} ac GIS / ${S.acresDeed.toFixed(2)} ac deeded</div>
+    <dl class="kv" style="margin-top:8px">
+      <dt>Trail frontage</dt><dd>${ft(eRem.front)}</dd>
+      <dt>Width at setback</dt><dd>${eRem.widthFt===null?'n/a':ft(eRem.widthFt)}</dd>
+      <dt>Meets FAR-3</dt><dd>${eRem.conforming?'yes':'no'}</dd>
+    </dl>`;
+
+  const before = effect.before, after = effect.after;
+  $('cardRecv').innerHTML = `
+    <h3><span>51-401-2437</span><span class="tiny">after</span></h3>
+    <div class="big">${after.ac.toFixed(2)} ac</div>
+    <div class="tiny">was ${before.ac.toFixed(2)} ac${
+      w?` · ${(before.ac+netMove).toFixed(2)} ac net of the ROW`:''}</div>
+    <dl class="kv" style="margin-top:8px">
+      <dt>Share of the 5 ac min.</dt><dd>${before.areaPct.toFixed(0)}% &rarr; ${after.areaPct.toFixed(0)}%</dd>
+      <dt>Width at setback</dt><dd>${before.widthFt===null?'n/a':ft(before.widthFt)} &rarr;
+        ${after.widthFt===null?'n/a':ft(after.widthFt)}</dd>
+      <dt>Water frontage</dt><dd>unchanged</dd>
+    </dl>`;
+
+  $('beforeAfter').innerHTML = `
+    <table>
+      <thead><tr><th>Parcel</th><th>Now</th><th>Proposed</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td>51-401-1300</td><td>${S.acresGis.toFixed(2)} ac</td><td>${eRem.ac.toFixed(2)} ac</td>
+            <td>&minus;${eMove.ac.toFixed(2)}</td></tr>
+        <tr><td>51-401-2437</td><td>${before.ac.toFixed(2)} ac</td><td>${after.ac.toFixed(2)} ac</td>
+            <td>+${eMove.ac.toFixed(2)}</td></tr>
+        <tr><td>Parcels of record</td><td>2</td><td>2</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <p class="foot">Acreages are geodesic areas of the county's GIS polygons and are shown to
+      state the proposal, not to certify it. The deed for 51-401-1300 recites
+      ${S.acresDeed.toFixed(2)} ac against a measured ${S.acresGis.toFixed(2)} ac; the remainder
+      clears the 5-acre minimum on either figure. <b>A licensed surveyor certifies the governing numbers.</b>${
+      w?` Net of a ${w} ft right-of-way the piece is ${netMove.toFixed(2)} ac, and 51-401-2437
+      becomes ${(before.ac+netMove).toFixed(2)} ac.`:''}</p>`;
+}
+$('row').addEventListener('input', renderRow);
+
+/* ============ static analysis: the same on every load ============ */
+$('tagZone').textContent = Z.district + ' · ' + Z.lake + ' shoreland';
+$('locLine').textContent = `Sec ${S.sec}, T${S.twp}N, R${S.rng}W · Cook County, Minnesota · `+
+  `${S.address} and ${A.yourAddress}, Grand Marais MN 55604`;
+
+$('proposal').innerHTML = `<b>What we are asking to do.</b> Move the portion of
+  <b>51-401-1300</b> lying <b>south of the Gunflint Trail centerline</b> — about
+  ${eMove.ac.toFixed(2)} acres — into the abutting parcel <b>51-401-2437</b>, which it adjoins for
+  roughly 210 ft. The Trail physically separates that corner from the rest of 51-401-1300, so it
+  cannot be reached or used from the parcel that owns it, and the first ${A.road.onSubjectFt} ft of
+  the private approach serving 51-401-2437 crosses it. <b>No new parcel is created</b> and no lot
+  line other than the one between these two parcels moves.`;
+
+$('partiesTbl').innerHTML = `
+  <tr><td>Owner of record</td><td>${S.owner}</td><td>${A.yourOwner}</td></tr>
+  <tr><td>Address</td><td>${S.address}</td><td>${A.yourAddress}</td></tr>
+  <tr><td>Legal (abbrev.)</td><td style="text-align:right">${S.legal.replace(/\s+/g,' ')}</td>
+      <td style="text-align:right">${RECV.legal}</td></tr>
+  <tr><td>Zone district</td><td>${Z.district}</td><td>${Z.district}</td></tr>
+  <tr><td>Shoreland</td><td>${Z.lake} ${Z.lakeClass}<br><span class="tiny">southern portion</span></td>
+      <td>${Z.lake} ${Z.lakeClass}</td></tr>
+  <tr><td>Acreage, as assessed</td><td>${S.acresGis.toFixed(2)} ac GIS /
+      ${S.acresDeed.toFixed(2)} ac deeded</td><td>${RECV.acres.toFixed(2)} ac</td></tr>
+  <tr><td>Water frontage</td><td>none — non-riparian</td><td>~233 ft <span class="tiny">(verify)</span></td></tr>
+  <tr><td>County assessed</td><td>${money(S.total)}</td><td>${money(RECV.land+RECV.bldg)}</td></tr>`;
+
+/* --- the three conditions on the county's BLA form, p.1 --- */
+const adjoins = effect && effect.adjoins;
+const reducesNonconformity = effect && effect.after.areaPct > effect.before.areaPct;
+const chk = (state,label,detail) =>
+  `<div class="chk ${state}"><span class="ico">${state==='pass'?'✓':state==='warnc'?'!':'✕'}</span>
+   <span>${label}<br><span class="tiny">${detail}</span></span></div>`;
+$('conditions').innerHTML = `
+  <div class="card">
+  ${chk(adjoins?'pass':'fail',
+    'The line moves between abutting existing parcels, and no new parcel is created',
+    `51-401-1300 and 51-401-2437 share a boundary of roughly 210 ft along the south side of the
+     Trail. Two parcels before, two parcels after.`)}
+  ${chk(eRem.conforming?'warnc':'fail',
+    'The resulting parcels comply with Zoning Ord. #37, SSTS Ord. #58 and Subdivision Ord. #50 §3.3',
+    `51-401-1300 remains conforming at ${eRem.ac.toFixed(2)} ac with ${ft(eRem.front)} of Trail
+     frontage. <b>51-401-2437 is a substandard lot of record today at ${effect.before.ac.toFixed(2)} ac
+     and remains substandard after</b> — stated plainly here because it is the fact a reviewer
+     stops on. It is a lawful building site under §9.03(A) as a lot in separate ownership from
+     abutting lands, and the adjustment does not change that status. SSTS compliance is for the
+     survey and the county to confirm.`)}
+  ${chk(reducesNonconformity?'pass':'fail',
+    'The adjustment does not create or increase a nonconformity',
+    `It reduces one. 51-401-2437 moves from ${effect.before.ac.toFixed(2)} ac
+     (${effect.before.areaPct.toFixed(0)}% of the 5-acre minimum) to ${effect.after.ac.toFixed(2)} ac
+     (${effect.after.areaPct.toFixed(0)}%), and its computed width at the setback line goes from
+     ${ft(effect.before.widthFt)} to ${ft(effect.after.widthFt)} — both already over the
+     ${Z.minWidthFt} ft minimum. 51-401-1300 stays conforming throughout.`)}
+  </div>
+  <p class="foot">This is the same outcome Zoning Ordinance 37 <b>§9.03(E)</b> contemplates — a
+    portion split off a conforming lot where the remainder still meets the district's lot-size and
+    septic rules <i>and the new piece is combined with an adjacent parcel</i> — accomplished in one
+    instrument rather than two. ${sev.severable
+      ? `The remainder qualifies at ${eRem.ac.toFixed(2)} ac, so the condition §9.03(E) turns on is met.`
+      : `Note: the remainder does not currently test as conforming, which would need resolving first.`}</p>`;
+
+/* --- dimensional tests on the resulting parcels --- */
+$('compliance').innerHTML = `
+  <div class="card b">
+    <h3><span>51-401-1300 as proposed</span><span class="tiny">${eRem.conforming?'conforming':'non-conforming'}</span></h3>
+    ${eRem.checks.map(c=>chk(c.ok?'pass':'fail',c.label,c.got)).join('')}
+  </div>
+  <div class="card c">
+    <h3><span>51-401-2437 as proposed</span><span class="tiny">substandard lot of record, before and after</span></h3>
+    ${chk(effect.after.ac>=Z.minAcres?'pass':'warnc',`Lot area ≥ ${Z.minAcres} ac`,
+      `${effect.after.ac.toFixed(2)} ac — ${effect.after.areaPct.toFixed(0)}% of the minimum, up from
+       ${effect.before.areaPct.toFixed(0)}%. It cannot reach 5 ac: the Trail separates 51-401-2437
+       from the balance of 51-401-1300, so this piece is the only land transferable between them.`)}
+    ${chk(effect.after.widthFt!==null&&effect.after.widthFt>=Z.minWidthFt?'pass':'fail',
+      `Lot width ≥ ${Z.minWidthFt} ft at the setback line`,
+      `${effect.before.widthFt===null?'n/a':ft(effect.before.widthFt)} &rarr;
+       ${effect.after.widthFt===null?'n/a':ft(effect.after.widthFt)}. Already conforming in this
+       dimension; the adjustment lengthens the frontage rather than narrowing anything.`)}
+    ${chk(effect.before.passes66?'pass':'warnc','§9.03(B) 66% thresholds',
+      `Clears them at ${effect.before.areaPct.toFixed(0)}% of area and
+       ${effect.before.widthPct===null?'—':effect.before.widthPct.toFixed(0)+'%'} of width. These
+       thresholds bite only where contiguous lots come into common ownership; 51-401-1300 and
+       51-401-2437 are separately owned, so §9.03(A) governs today.`)}
+  </div>
+  <p class="foot">Areas are geodesic. Frontage and lot width are computed from the county's 911 road
+    centerlines against Ordinance 37 §2.51 — width is the narrowest distance between the side lot
+    lines at the front setback line, ${Z.roadCenterlineFt} ft from a county-road centerline. FAR-3
+    (${Z.minAcres} ac / ${Z.minWidthFt} ft) is stricter than the ${Z.lake} shoreland overlay
+    (${Z.shoreMinAcres} ac / ${Z.shoreMinWidthFt} ft) and controls.</p>`;
+
+$('access').innerHTML = `
+  <div class="card">
+    <h3><span>Each parcel keeps legal access</span><span class="tiny">county form, p.1</span></h3>
+    <dl class="kv">
+      <dt>51-401-1300 &mdash; Gunflint Trail</dt><dd>${ft(eRem.front)} after</dd>
+      <dt>51-401-2437 &mdash; ${A.trailFrontage.authority}</dt><dd>${ft(A.trailFrontage.directFt)} clear of the piece</dd>
+      <dt>${A.road.name}, total</dt><dd>${ft(A.road.totalFt)}</dd>
+      <dt>&hellip;crossing 51-401-1300 today</dt><dd style="color:var(--warn)">${ft(A.road.onSubjectFt)}</dd>
+      <dt>&hellip;on 51-401-2437 today</dt><dd>${ft(A.road.onYoursFt)}</dd>
+    </dl>
+    <p class="foot" style="margin-top:9px">${A.road.name} is a <b>private</b> road — the county's
+      911 centerline data records its authority as ${A.road.authority.toLowerCase()}. Its first
+      ${A.road.onSubjectFt} ft cross
+      the piece being moved, which is one of the practical reasons for the adjustment: it puts the
+      approach under the same ownership as the land it serves. 51-401-2437 is <b>not landlocked</b>
+      either way — it abuts ${A.trailFrontage.authority} for ${ft(A.trailFrontage.directFt)} clear of
+      the piece, against a ${Z.minWidthFt} ft district minimum.</p>
+  </div>
+  <div class="callout warn">⚠ <b>Easement of record.</b> Whether a recorded easement covers the
+    ${A.road.onSubjectFt} ft of ${A.road.name} crossing 51-401-1300 has not been confirmed. If one
+    exists, moving the line changes it and the county will want new easement language accommodating
+    the change. This is a title question — the July 2025 commitment on 51-401-2437 is the place to
+    look, and no GIS layer answers it.</div>`;
+
+$('survey').innerHTML = `
+  <ul class="pts">
+    <li><b>Whether fee title runs to the Trail centerline or stops at the right-of-way.</b> This
+      alone moves the size of the piece between ${eMove.ac.toFixed(2)} ac and
+      ${E.netOfRowAc(MOVE,66).toFixed(2)} ac. Use the control on the map to see either case.</li>
+    <li>Proposed new property lines with dimensions and acreages, and new complete legal
+      descriptions for both resulting parcels.</li>
+    <li><b>Existing and proposed driveway locations on both parcels</b>, and the location of any
+      legal access easement, with language accommodating the new line.</li>
+    <li>All structures, including permitted proposed improvements, with distances to the proposed
+      lines — confirming nothing on 51-401-2437 ends up short of a setback.</li>
+    <li>Water supply and sewage disposal locations and provisions meeting SSTS Ordinance #58, for
+      the existing 51-401-2437 system and anything serving 51-401-1300.</li>
+    <li>Certified land survey is the default under 20 acres. Whether a wetland delineation is
+      required here is a question for the Zoning Administrator.</li>
+    <li>Reconciliation of the ${S.acresDeed.toFixed(2)}-acre deeded figure on 51-401-1300 against the
+      ${S.acresGis.toFixed(2)}-acre measured polygon, and of the county's ${RECV.acres.toFixed(2)}-acre
+      figure for 51-401-2437 against its ${effect.before.ac.toFixed(2)}-acre measured polygon.</li>
+  </ul>`;
+
+$('process').innerHTML = `
+  <ol class="steps">
+    <li><b>Pre-application discussion with the Zoning Administrator</b> — required before submitting,
+      and completed.</li>
+    <li><b>Survey and new legal descriptions</b>, per the scope above.</li>
+    <li><b>Application signed by both owners in wet ink</b>, $100 per parcel, hard copy delivered to
+      the Zoning Office. Both signature blocks are on the same physical document.</li>
+    <li><b>County review and approval.</b></li>
+    <li><b>Deeds and associated documents recorded within 12 months of approval</b> — otherwise the
+      approval is automatically null and void.</li>
+  </ol>
+  <p class="foot">If either parcel is Torrens, the County Recorder's Office should be consulted
+    before starting, to confirm eligibility; Torrens property can also receive an extension on the
+    recording deadline.</p>`;
+
+$('sources').innerHTML = `Parcel geometry, ownership and assessed values: Cook County MN ArcGIS
+  <i>Tax_Parcel_Layer (Current)</i>. Zone districts, shoreland overlay, public waters and 911 road
+  centerlines from the county's matching services. Dimensional standards from
   <a href="${Z.ordinanceUrl}" target="_blank" rel="noopener">Cook County Zoning Ordinance 37</a>
-  §4.07 (FAR-3) and §7.05 (shoreland). Areas are geodesic. This is an analysis aid, not a survey,
-  an appraisal, or a zoning determination.`;
+  §4.07 (FAR-3), §7.05 (shoreland) and §9.03 (lots of record). Areas are geodesic areas of GIS
+  polygons; frontage and width are computed from road centerlines rather than a located
+  right-of-way. <b>This page describes an intent. It is not a survey, a legal description, a title
+  opinion or a zoning determination</b>, and it is offered to support discussion with Land
+  Services, the surveyor and the owners of record.`;
 
-setMode(location.hash==='#road'?'road':location.hash==='#draw'?'free':'straight');
-window.addEventListener('hashchange',()=>setMode(location.hash==='#road'?'road':location.hash==='#draw'?'free':'straight'));
+renderRow();
 </script>
 </body>
 </html>

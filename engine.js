@@ -1,7 +1,11 @@
 /**
- * engine.js — pure geometry + valuation core for the parcel-split tool.
- * No DOM, no Leaflet: loadable in the browser (as `createEngine`) and in Node
- * (`require('./engine.js')`) so the math can be tested headlessly.
+ * engine.js — pure geometry core for the boundary line adjustment between
+ * 51-401-1300 and 51-401-2437. No DOM, no Leaflet: loadable in the browser
+ * (as `createEngine`) and in Node (`require('./engine.js')`) so the math can be
+ * tested headlessly.
+ *
+ * There is exactly one line under consideration — the Gunflint Trail centerline
+ * where it crosses 51-401-1300 — so the only split this exposes is that one.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -30,7 +34,6 @@
     const poly = rings => turf.polygon(rings.map(closeRing));
 
     const PARCEL = poly(S.rings);
-    const PARCEL_M = S.rings.map(r => closeRing(r).map(toM));
 
     /* Roads that actually run along this parcel are the ones that can give it access. */
     const ROADS_M = [];
@@ -185,45 +188,8 @@
     }
     const areaAc = gj => (gj ? turf.area(gj) * M2AC : 0);
 
-    /* ---------------- splitting ---------------- */
-    function halfPlane(p1, p2, side) {
-      const dx = p2[0] - p1[0], dy = p2[1] - p1[1], L = Math.hypot(dx, dy) || 1;
-      const ux = dx / L, uy = dy / L, nx = -uy * side, ny = ux * side, BIG = 6000;
-      const a = [p1[0] - ux * BIG, p1[1] - uy * BIG], b = [p2[0] + ux * BIG, p2[1] + uy * BIG];
-      return turf.polygon([[a, b, [b[0] + nx * BIG, b[1] + ny * BIG], [a[0] + nx * BIG, a[1] + ny * BIG], a].map(toLL)]);
-    }
+    /* ---------------- the split ---------------- */
     const safe = fn => { try { return fn(); } catch (e) { return null; } };
-
-    /**
-     * angDeg: orientation of the cut LINE itself, measured CCW from east.
-     *   0°  = an east–west line  -> a north lot and a south lot
-     *   90° = a north–south line -> an east lot and a west lot
-     * posFrac: 0..1, where the line sits along the perpendicular sweep of the parcel.
-     */
-    function splitStraight(angDeg, posFrac) {
-      const th = angDeg * Math.PI / 180, ux = Math.cos(th), uy = Math.sin(th);
-      const nx = -uy, ny = ux;
-      let lo = Infinity, hi = -Infinity;
-      PARCEL_M.forEach(r => r.forEach(p => {
-        const d = p[0] * nx + p[1] * ny; lo = Math.min(lo, d); hi = Math.max(hi, d);
-      }));
-      const d = lo + (hi - lo) * posFrac;
-      const p1 = [nx * d - ux * 3000, ny * d - uy * 3000];
-      const p2 = [nx * d + ux * 3000, ny * d + uy * 3000];
-      return {
-        A: safe(() => turf.intersect(turf.featureCollection([PARCEL, halfPlane(p1, p2, +1)]))),
-        B: safe(() => turf.intersect(turf.featureCollection([PARCEL, halfPlane(p1, p2, -1)]))),
-        line: [toLL(p1), toLL(p2)]
-      };
-    }
-    function splitFree(ll) {
-      const drawn = poly([ll.concat([ll[0]])]);
-      return {
-        A: safe(() => turf.intersect(turf.featureCollection([PARCEL, drawn]))),
-        B: safe(() => turf.difference(turf.featureCollection([PARCEL, drawn]))),
-        line: null
-      };
-    }
 
     /* The Gunflint Trail centerline through this parcel, west→east and extended past both ends. */
     function trailCenterline() {
@@ -265,7 +231,7 @@
       return net ? areaAc(net) : 0;
     }
 
-    /* ---------------- compliance + valuation ---------------- */
+    /* ---------------- compliance ---------------- */
     /**
      * acScale rebases measured (geodesic) area onto a chosen acreage basis. The county's
      * GIS polygon computes 9.62 ac while the deed recites 10.00 — and the 5-acre minimum
@@ -286,59 +252,27 @@
       ];
       return { gj, ac, front, frontRoad: by.length ? by[0].name : null, frontageBy: by, widthFt, checks, conforming: checks.every(c => c.ok) };
     }
-    /** A conforming lot earns its own site value; a non-conforming piece is surplus acreage. */
-    function valueOf(ev, base, rate) {
-      if (!ev) return { v: 0, how: '—' };
-      return ev.conforming
-        ? { v: base + rate * ev.ac, how: 'buildable site + acreage' }
-        : { v: rate * ev.ac, how: 'surplus acreage only' };
-    }
-
     /** Can this piece stand on its own as a building site — access and frontage width? */
     const buildable = e => e.front > 1 && e.widthFt !== null && e.widthFt >= Z.minWidthFt;
 
     /**
-     * Two futures for a drawn line, because an unapprovable split is not a loss — it
-     * simply never gets recorded.
+     * Ordinance 37 §9.03(E): a portion may be split off a conforming lot provided the
+     * REMAINDER still satisfies the district's lot-size and septic rules, and the new
+     * piece is combined with an adjacent parcel. That is the test the proposed adjustment
+     * has to satisfy, so it is reported on its own rather than as a step in a valuation.
      *
-     *  subdivision — both pieces clear every FAR-3 test, so each becomes its own lot and
-     *                earns its own site value. Only offered when it is actually available.
-     *  adjustment  — the line cannot create two lots, so the realistic transaction is a
-     *                boundary adjustment: the piece with road frontage stays the building
-     *                site, and the other is surplus acreage absorbed by an adjoining owner.
+     * `remnant` is the piece being moved, `remainder` what the source parcel keeps.
      */
-    function valueScenarios(eA, eB, base, rate, premium) {
-      if (!eA || !eB) return null;
-      const site = e => base + rate * e.ac;
-      const surplus = e => rate * e.ac;
-      const vA = buildable(eA), vB = buildable(eB);
-      let keeper;
-      if (vA && !vB) keeper = 'A';
-      else if (vB && !vA) keeper = 'B';
-      else if (vA && vB) keeper = eA.ac >= eB.ac ? 'A' : 'B';
-      else keeper = null;                       // neither piece can be built on
-      const bothConform = eA.conforming && eB.conforming;
-
-      /**
-       * Ordinance 37 §9.03(E): a portion may be split off a conforming lot provided the
-       * REMAINDER still satisfies the district's lot-size and septic rules, and the new
-       * piece is combined with an adjacent parcel. That makes an undersized remnant
-       * severable but never independently buildable — its buyer pool is the neighbours.
-       */
-      const remainder = keeper === 'A' ? eA : keeper === 'B' ? eB : null;
-      const remnant = keeper === 'A' ? eB : keeper === 'B' ? eA : null;
-      const severable = !bothConform && !!remainder && remainder.conforming;
-      const remnantValue = remnant ? surplus(remnant) + (premium || 0) : 0;
-
+    function severanceTest(eMoved, eRemainder) {
+      if (!eMoved || !eRemainder) return null;
       return {
-        bothConform, keeper, severable,
-        remnantAc: remnant ? remnant.ac : 0,
-        subdivision: bothConform ? { A: site(eA), B: site(eB) } : null,
-        adjustment: {
-          A: keeper === 'A' ? site(eA) : remnantValue,
-          B: keeper === 'B' ? site(eB) : remnantValue
-        },
-        counterfactual: { A: site(eA), B: site(eB) }   // what a conforming split would fetch
+        remainderConforms: eRemainder.conforming,
+        remainderBuildable: buildable(eRemainder),
+        remnantAc: eMoved.ac,
+        remnantIndependentlyBuildable: buildable(eMoved) && eMoved.conforming,
+        /* severable when the source parcel's remainder still stands on its own; the moved
+           piece is never an independent lot, which is why it must be combined. */
+        severable: eRemainder.conforming && !eMoved.conforming
       };
     }
 
@@ -389,10 +323,10 @@
     }
 
     return {
-      PARCEL, PARCEL_M, toM, toLL, closeRing, areaAc,
+      PARCEL, toM, toLL, closeRing, areaAc,
       parcelByPin, lotOfRecordTest, combineEffect, eligibleRecipients, contiguous,
-      frontageFt, frontageBy, widthFtAtSetback, splitStraight, splitFree, evaluate, valueOf,
-      valueScenarios, buildable, splitAlongRoad, trailCenterline, netOfRowAc,
+      frontageFt, frontageBy, widthFtAtSetback, evaluate, buildable, severanceTest,
+      splitAlongRoad, trailCenterline, netOfRowAc,
       LAT0, LON0, M2AC, M2FT, ACCESS_ROADS
     };
   };
